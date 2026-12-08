@@ -1,6 +1,7 @@
 """Copyright-free ambient underscore audio generator, transition SFX, and music selector."""
 from __future__ import annotations
 
+import math
 import random
 import subprocess
 import wave
@@ -57,8 +58,9 @@ def generate_ambient_underscore(
 ) -> Path:
     """Synthesize a warm, non-intrusive ambient pad + subtle scene-cut SFX in pure NumPy."""
     sr = 44100
-    n_samples = max(sr, int(duration_sec * sr))
-    t = np.linspace(0.0, duration_sec, n_samples, endpoint=False, dtype=np.float32)
+    padded_dur = max(1.0, duration_sec + 0.25)
+    n_samples = max(sr, int(math.ceil(padded_dur * sr)))
+    t = np.linspace(0.0, n_samples / float(sr), n_samples, endpoint=False, dtype=np.float32)
 
     rng = np.random.default_rng(seed)
     root_freqs = [110.0, 98.0, 123.47, 130.81]
@@ -106,12 +108,13 @@ def prepare_background_music(
     """Use user-supplied royalty-free track if present, otherwise synthesize clean ambient pad."""
     user_track = _pick_user_music()
     if user_track:
+        padded_dur = max(1.0, duration_sec + 0.25)
         subprocess.run(
             [
                 "ffmpeg", "-y",
                 "-stream_loop", "-1",
                 "-i", str(user_track),
-                "-t", f"{duration_sec:.3f}",
+                "-t", f"{padded_dur:.3f}",
                 "-ar", "44100", "-ac", "1",
                 "-af", f"afade=t=in:d=1.0,afade=t=out:st={max(0.0, duration_sec - 1.2):.3f}:d=1.2",
                 str(out_wav),

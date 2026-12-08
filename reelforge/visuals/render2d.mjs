@@ -247,7 +247,7 @@ async function main() {
     if (!outMp4) throw new Error("Missing --out path for video mode");
     fs.mkdirSync(path.dirname(outMp4), { recursive: true });
     const totalDur = Math.max(1.0, Number(manifest.duration_sec || 10.0));
-    const totalFrames = Math.max(18, Math.round(totalDur * fps));
+    const totalFrames = Math.max(18, Math.ceil(totalDur * fps));
     await runFfmpegSpan(send, {
       startSec: 0,
       frames: totalFrames,
